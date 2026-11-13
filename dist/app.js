@@ -1,3 +1,5 @@
+import {collection} from './collection.js';
+let tour;
 import {restore,stored,clamp,movement,countValue} from './model.js';
 const $=id=>document.getElementById(id),state=restore(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 if(location.hash==='#pascaline')state.place='machine';else if(location.hash==='#table')state.place='table';
@@ -52,7 +54,6 @@ function render(){const table=state.place==='table',g=state.group,n=state.quanti
  document.title=(table?'The Counting Table':'Pascal’s Calculator')+' · A history of computers';
  $('folio').textContent='OBJECT 0'+(table?1:2)+' / 02';$('title').innerHTML=table?'The Counting<br><em>Table.</em>':'Pascal’s<br><em>Calculator.</em>';$('description').textContent=table?'A merchant has two piles of counters. Each stands for one. How can the board hold the same total with fewer pieces?':state.cut?'Look inside Pascal’s calculator. At the instant nine becomes ten, a pin lets go and gravity takes over.':'On this six-digit calculator, entering one more unit can move two wheels. Try it at nine.';
  $('credit').innerHTML=table?'FIG. 01 &nbsp;/&nbsp; RECKONING BOARD':'FIG. 02 &nbsp;/&nbsp; '+(state.cut?'CARRY MECHANISM':'SIX-DIGIT PASCALINE');$('mode').textContent=table?'AT THE TABLE':state.cut?'INSIDE THE MACHINE':'AT THE MACHINE';
- for(const [id,on] of [['table-tab',table],['machine-tab',!table]]){$(id).classList.toggle('selected',on);if(on)$(id).setAttribute('aria-current','step');else $(id).removeAttribute('aria-current')}
  $('advanced').hidden=table&&g!==2;$('aux').hidden=table&&g!==2;
  if(table){
   const moved=state.markerRow==='one',val=countValue(state);
@@ -66,10 +67,10 @@ function render(){const table=state.place==='table',g=state.group,n=state.quanti
   if(g===2){$('quantity').onchange=e=>{state.quantity=Number(e.target.value);state.group=0;state.markerRow='ten';render()};$('again').onclick=()=>{state.group=1;state.markerRow='ten';render()}}
  }
  else{$('advanced').innerHTML='<output id="digits" aria-label="Register"></output><label>Carry <input id="scrub" type="range" min="0" max="1000" aria-label="Rewind or advance the carry"></label><button id="step" title="Advance one phase">Next phase</button><label>Speed <select id="speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select></label><label>Example <select id="example"><option value="9">9 + 1</option><option value="99">99 + 1</option></select></label><button id="case-label"></button>'+(state.origin?'<button id="return">↶ Return to your counters</button>':'');$('speed').value=state.speed;$('example').value=state.chain?'99':'9';$('scrub').oninput=e=>turn(Number(e.target.value)/1000);$('step').onclick=()=>turn(stops.find(n=>n>state.t+.001)??0);$('speed').onchange=e=>{state.speed=Number(e.target.value);save()};$('example').onchange=e=>{stop();state.chain=e.target.value==='99';state.t=0;render()};$('case-label').onclick=()=>{if(!state.cut){stop();state.cut=true;render()}show('lever')};if($('return'))$('return').onclick=back;mechanism()}
- update()}
+ update();tour?.legacyChanged(state.place)}
 $('primary').onclick=()=>state.place==='machine'?play():state.group===0?gather():state.group===1?exchange():go('machine',true);
 $('aux').onclick=()=>{if(state.place==='table'){moveMarker(state.markerRow==='one'?'ten':'one');return}stop();state.cut=!state.cut;render()};$('reset').onclick=reset;
-$('table-tab').onclick=()=>go('table');$('machine-tab').onclick=()=>go('machine');document.querySelector('.identity').onclick=e=>{e.preventDefault();go('table')};
+document.querySelector('.identity').onclick=e=>{e.preventDefault();go('table')};
 const refs={counters:'https://tcm.computerhistory.org/reports/TCMReportWinter1987.pdf',museum:'https://www.arts-et-metiers.net/musee/machine-arithmetique-de-pascal-6-chiffres-sans-sous-ni-deniers',model:'https://www.mdpi.com/2075-1702/9/7/136',plates:'https://www.cs.cmu.edu/afs/cs/academic/class/15294-f20/lectures/pascaline/pascaline.pdf'};
 const link=(url,name)=>'<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>';
 function show(kind){stop();if(state.place==='machine')mechanism();modalKind=kind;const table=state.place==='table';let html='';
@@ -81,8 +82,9 @@ function show(kind){stop();if(state.place==='machine')mechanism();modalKind=kind
  $('drawer-body').innerHTML=html;if(!$('drawer').open)$('drawer').showModal();$('drawer-body').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('watch'))$('watch').onclick=()=>$('drawer').close()}
 $('index').onclick=$('gallery').onclick=()=>show('index');$('notes').onclick=()=>show('notes');$('inspect-notes').onclick=()=>show('object');$('close').onclick=()=>$('drawer').close();$('drawer').onclick=e=>{if(e.target===$('drawer')&&e.clientX<$('drawer').getBoundingClientRect().left)$('drawer').close()};
 for(const k of ['orbit','zoom','home'])$(k).onclick=()=>view?.camera(k);
-window.addEventListener('pagehide',save);window.addEventListener('hashchange',()=>go(location.hash==='#pascaline'?'machine':'table'));
+window.addEventListener('pagehide',save);
 render();
+tour=collection(go,stop,()=>state.place==='machine'?'pascaline':'table');
 const events={gather,exchange,turn,play,save,moveMarker,inspect:()=>show('lever')};
 function illustrate(){if($('fallback').hidden===false)return;$('scene').hidden=true;$('fallback').hidden=false;$('view-tag').textContent='ILLUSTRATED STUDY';import('./illustrated.js').then(({illustrated})=>{view=illustrated($('fallback'),state,events);view.update()})}
 try{const {createScene}=await import('./scene.js');view=createScene($('scene'),state,events);$('scene').addEventListener('webglcontextlost',e=>{e.preventDefault();illustrate()})}catch(err){console.warn('Using the illustrated exhibit.',err);illustrate()}
