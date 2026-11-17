@@ -11,13 +11,15 @@ export const cameraDefault=()=>({angle:0,zoom:1,pitch:0});
 export const initial=()=>({place:'table',group:0,markerRow:'ten',quantity:10,t:0,cut:false,chain:false,speed:1,cameras:{table:cameraDefault(),machine:cameraDefault(),inside:cameraDefault()},origin:null});
 export function restore(){
  const base=initial();try{
- const data=JSON.parse(sessionStorage.getItem('computing-study-v1')||'null');if(!data)return base;
+ const data=JSON.parse(localStorage.getItem('computing-study-v2')||sessionStorage.getItem('computing-study-v1')||'null');if(!data)return base;
  for(const key of ['place','group','quantity','markerRow','t','cut','chain','speed','origin'])if(Object.hasOwn(data,key))base[key]=data[key];
  for(const key of ['table','machine','inside'])Object.assign(base.cameras[key],data.cameras?.[key]||{});
- base.group=clamp(Number(base.group)||0,0,2);base.quantity=clamp(Number(base.quantity)||10,10,12);base.t=clamp(Number(base.t)||0,0,1);
+ base.group=clamp(Math.floor(Number(base.group)||0),0,2);base.quantity=[10,11,12].includes(Number(base.quantity))?Number(base.quantity):10;base.t=clamp(Number(base.t)||0,0,1);
+ base.place=base.place==='machine'?'machine':'table';base.markerRow=base.markerRow==='one'?'one':'ten';base.cut=!!base.cut;base.chain=!!base.chain;base.speed=[1,.5,.25].includes(Number(base.speed))?Number(base.speed):1;
+ for(const camera of Object.values(base.cameras)){camera.angle=Number.isFinite(Number(camera.angle))?Number(camera.angle):0;camera.pitch=clamp(Number(camera.pitch)||0,-.38,.4);camera.zoom=clamp(Number(camera.zoom)||1,1,2);}
  }catch{}return base;
 }
-export function stored(state){try{sessionStorage.setItem('computing-study-v1',JSON.stringify(state))}catch{}}
+export function stored(state){const value=JSON.stringify(state);try{sessionStorage.setItem('computing-study-v1',value)}catch{}try{localStorage.setItem('computing-study-v2',value)}catch{}}
 
 // Coordinates on the two ruled rows of the interpretive board.
 export const rows = { ten: -.68, one: .80 };

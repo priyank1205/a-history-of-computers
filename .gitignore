@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+/.openai/
+/SPEC.md
+/ROADMAP.md
+/.env
+/.env.*
+!.env.example

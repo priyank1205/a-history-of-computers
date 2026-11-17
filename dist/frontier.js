@@ -76,12 +76,12 @@ const quantum={
  xs.forEach((x,j)=>{const bad=s>=1&&s<=2&&i===j;circle(c,x,179,40,'#34483e');circle(c,x,179,32,bad?copper:teal);circle(c,x,179,28,'#243a31');label(c,bad?'1':'0',x,180,25);label(c,['LEFT','CENTRE','RIGHT'][j],x,242,13,gold)});footer(c,'Two parity checks locate one bit flip.')}
 };
 const exascale={
- id:'exascale',title:'The exascale machine room',date:'June 2026 edition',year:2026,region:'Shenzhen & Oak Ridge',topic:'Scientific computing',
+ id:'exascale',title:'The exascale machine room',date:'November 2026 edition',year:2026,region:'Shenzhen & Oak Ridge',topic:'Scientific computing',
  intro:'What does an exaflop measure? Follow a dense system of equations from its matrix blocks through local work and network exchange.',
- note:'Edition 14 Nov 2026 · installed systems · TOP500, June 2026. LineShine at the National Supercomputing Centre in Shenzhen achieved 2.1984 EFLOP/s on HPL using LX2 CPUs. Oak Ridge National Laboratory’s Frontier achieved 1.353 EFLOP/s with AMD CPUs and MI250X accelerators. HPL measures dense linear solves. The rack and tile counts shown here are schematic.',
- source:'TOP500 · June 2026 measurements and architecture',url:'https://www.top500.org/lists/top500/2026/06/highs/',
+ note:'Reviewed 18 Nov 2026 · installed systems · TOP500, November 2026. LineShine at the National Supercomputing Centre in Shenzhen achieved 2.1984 EFLOP/s on HPL using LX2 CPUs. Oak Ridge National Laboratory’s Frontier achieved 1.353 EFLOP/s with AMD CPUs and MI250X accelerators. HPL measures dense linear solves. The rack and tile counts shown here are schematic.',
+ source:'TOP500 · November 2026 measurements and architecture',url:'https://top500.org/lists/top500/list/2026/11/?page=1',
  input:'Installed system',options:['LineShine · Shenzhen','Frontier · Oak Ridge'],steps:['Distribute','Factor panel','Share panel','Measure HPL'],
- run(i,s){return [read('4 tiles','Partition this small matrix among four schematic worker groups.'),read('1 panel','Factor the current panel. Its pivots and factors are needed by the remaining groups.'),read('3 peers','Broadcast the panel so peers can update their remaining blocks.'),read(i?'1.353 EF/s':'2.1984 EF/s','June 2026 recorded HPL performance on '+(i?'Frontier’s CPU–GPU system.':'LineShine’s CPU-only system.')+' One EF/s is one quintillion floating-point operations per second.')][s]},
+ run(i,s){return [read('4 tiles','Partition this small matrix among four schematic worker groups.'),read('1 panel','Factor the current panel. Its pivots and factors are needed by the remaining groups.'),read('3 peers','Broadcast the panel so peers can update their remaining blocks.'),read(i?'1.353 EF/s':'2.1984 EF/s','November 2026 recorded HPL performance on '+(i?'Frontier’s CPU–GPU system.':'LineShine’s CPU-only system.')+' One EF/s is one quintillion floating-point operations per second.')][s]},
  draw(c,i,s,t){base(c,(i?'FRONTIER   /   OAK RIDGE':'LINESHINE   /   SHENZHEN')+'    ·    HPL');for(let j=3;j>=0;j--){const x=95+j*98,y=119-j*8;
  slab(c,x,y,69,121,19,'#25332f','#738177','#16261f');rect(c,x+5,y+8,59,13,i?'#83543d':'#395f72');label(c,'0'+(j+1),x+34,y+14,10);
  for(let k=0;k<8;k++){rect(c,x+8,y+29+9*k,53,5,'#426052');circle(c,x+54,y+31+9*k,1.65,s===0||j===0||s>=2?teal:'#626e60')}

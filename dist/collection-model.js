@@ -55,20 +55,32 @@ export function createModelViewer(canvas) {
   });
   renderer.setPixelRatio(Math.min(1.8, devicePixelRatio));
   renderer.setClearColor(0, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.13;
+  renderer.toneMappingExposure = 1.02;
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(),
     target = new T.Vector3();
-  scene.add(new T.HemisphereLight(0xfff2db, 0x777d6c, 2));
+  scene.add(new T.HemisphereLight(0xfff2db, 0x334c40, 1.15));
   for (const [x, y, z, power, color] of [
     [-4, 8, 6, 3, 0xffdfb1],
     [6, 4, -5, 2.1, 0xd3e4ed],
   ]) {
     const l = new T.DirectionalLight(color, power);
     l.position.set(x, y, z);
+    if(x<0){l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.5,far:26});l.shadow.normalBias=.025;l.shadow.bias=-.0001;}
     scene.add(l);
   }
+  const environmentScene=new T.Scene();
+  environmentScene.background=new T.Color(0x4d5a4e);
+  for(const [x,y,z,w,h,color] of [[-4,6,3,5,4,0xffe9bf],[4,3,-3,3,5,0xc8dce5],[0,6,-1,2,4,0xffffff]]){
+    const softbox=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color,side:T.DoubleSide}));softbox.position.set(x,y,z);softbox.lookAt(0,0,0);environmentScene.add(softbox);
+  }
+  const pmrem=new T.PMREMGenerator(renderer),environment=pmrem.fromScene(environmentScene,.1);
+  scene.environment=environment.texture;pmrem.dispose();
+  environmentScene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
+  const ground=new T.Mesh(new T.PlaneGeometry(100,100),new T.ShadowMaterial({opacity:.3}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
   const palette = {};
   for (const [name, color] of Object.entries(colors))
     palette[name] = new T.MeshStandardMaterial({
@@ -78,12 +90,14 @@ export function createModelViewer(canvas) {
         ? 0.36
         : 0.03,
     });
-  const boxGeo = new T.BoxGeometry(1, 1, 1),
+  const boxShape=new T.Shape();boxShape.moveTo(-.48,-.48);boxShape.lineTo(.48,-.48);boxShape.lineTo(.48,.48);boxShape.lineTo(-.48,.48);boxShape.closePath();
+  const boxGeo = new T.ExtrudeGeometry(boxShape,{depth:.96,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:2,steps:1}),
     cylGeo = new T.CylinderGeometry(1, 1, 1, 32),
     ballGeo = new T.SphereGeometry(1, 20, 12);
+  boxGeo.translate(0,0,-.48);
   const gearGeo = new Map(),
     torusGeo = new T.TorusGeometry(1, 0.19, 10, 36);
-  let root,
+  let activeRoom,root,
     roomId,
     angle = 0.33,
     elevation = 0.36,
@@ -100,6 +114,7 @@ export function createModelViewer(canvas) {
   }
   function mesh(g, c, x, y, z, w, h, d, p = root) {
     let m = new T.Mesh(g, palette[c]);
+    m.castShadow=m.receiveShadow=true;
     m.position.set(x, y, z);
     m.scale.set(w, h, d);
     p.add(m);
@@ -325,7 +340,7 @@ export function createModelViewer(canvas) {
           animation.push(
             (v, s, t) =>
               (thread.position.z =
-                0.16 + ((i + v) % 3 === 0 ? 0.14 : 0) * Math.sin(t * 1.5)),
+                0.16 + (activeRoom.options[v].split(' · ').pop()[Math.floor(i/4)] === '1' ? 0.2 : 0) * Math.min(1,Math.max(0,t))),
           );
         }
         for (let i = 0; i < 9; i++)
@@ -335,8 +350,13 @@ export function createModelViewer(canvas) {
             [1.1, 0.42 + i * 0.05, 0.56 - i * 0.025],
             0.025,
           );
-        let card = punched(0, 2.27, 0.67, 1.7, 0.43);
-        animation.push((v, s, t) => (card.position.x = 0.16 * Math.sin(t + v)));
+        const card=group(0,2.27,.67);box('paper',0,0,0,1.7,.43,.06,card);
+        for(let i=0;i<6;i++){
+          const hole=cyl('black',(i-2.5)*.245,0,.037,.057,.008,card);hole.rotation.x=Math.PI/2;
+          animation.push(v=>{hole.visible=activeRoom.options[v].split(' · ').pop()[i]==='1';});
+          const pin=bar('gold',[(i-2.5)*.34,1.7,.28],[(i-2.5)*.34,2.1,.28],.018);
+          animation.push((v,s,t)=>{pin.position.y=(activeRoom.options[v].split(' · ').pop()[i]==='1'?.18:0)*Math.min(1,Math.max(0,t));});
+        }
         break;
       }
       case "engine": {
@@ -379,7 +399,24 @@ export function createModelViewer(canvas) {
         );
         break;
       }
-      case "logic":
+      case "logic": {
+        box('wood',0,.1,0,3.8,.2,2);
+        const bit=(i,v)=>Number(activeRoom.options[v].split(' + ')[i]);
+        for(let i=0;i<2;i++){
+          const x=-1.05+i*.85;
+          box('ivory',x,.3,.35,.62,.16,.68);
+          const lever=group(x,.4,.35);bar('silver',[0,0,0],[0,.4,0],.04,lever);ball('dark',0,.4,0,.09,lever);
+          animation.push(v=>{lever.rotation.x=bit(i,v)?-.5:.5;});
+          glow(ball('amber',x,.4,-.4,.11),v=>bit(i,v));
+          bar('copper',[x,.26,-.4],[.3,.26,-.4+i*.65],.018);
+        }
+        for(let i=0;i<2;i++){
+          box('iron',1,.29,-.45+i*.9,.75,.15,.65);
+          const light=ball('amber',1,.46,-.45+i*.9,.16);
+          glow(light,(v,s)=>s>=i+1&&(i?(bit(0,v)&bit(1,v)):(bit(0,v)^bit(1,v))));
+        }
+        break;
+      }
       case "relay": {
         box("dark", 0, 0.14, 0, 3.8, 0.26, 1.65);
         for (let i = 0; i < 3; i++) {
@@ -404,13 +441,13 @@ export function createModelViewer(canvas) {
         for (let i = 0; i < 9; i++) {
           let x = (i - 4) * 0.4;
           box("paper", x, 0.3, 0, 0.385, 0.05, 0.67);
-          if (i % 3 !== 0) box("dark", x, 0.333, 0, 0.044, 0.012, 0.25);
+          if(i===1||i===2){const mark=box('dark',x,.333,0,.044,.012,.25);animation.push((v,s)=>{let bit=Number(activeRoom.options[v][i-1]);if(s>=i)bit=1-bit;mark.visible=!!bit;});}
         }
         let head = group();
         box("copper", 0, 0.63, -0.45, 0.31, 0.7, 0.2, head);
         box("silver", 0, 0.93, -0.13, 0.32, 0.13, 0.74, head);
         box("iron", 0, 0.67, 0.17, 0.11, 0.43, 0.12, head);
-        animation.push((v, s, t) => (head.position.x = -1.4 + 0.45 * (v + t)));
+        animation.push((v, s, t) => (head.position.x = -1.2 + 0.4 * Math.min(t,2)));
         break;
       }
       case "tube":
@@ -474,7 +511,10 @@ export function createModelViewer(canvas) {
           keyboard(0, 0.15, 1, 1.85, g);
           const cursor = box("amber", 0.13, 1.12, 0.25, 0.06, 0.09, 0.012, g);
           animation.push((v, s, t) => {
-            cursor.position.x = -0.47 + 0.19 * (v + t);
+            if(activeRoom.id==='alto'){
+              const [px,py]=activeRoom.options[v].match(/\d+/g).map(Number);
+              cursor.position.x=-.63+px*.18;cursor.position.y=1.55-py*.13;cursor.material=palette[s===2?'green':'amber'];
+            }else cursor.position.x = -0.47 + 0.19 * (v + t);
             cursor.visible = kind !== "timeshare" || i === s % 3;
           });
           if (n === 1) {
@@ -693,6 +733,7 @@ export function createModelViewer(canvas) {
   observer.observe(canvas);
   return {
     show(room, v = 0, s = 0, t = s) {
+      activeRoom=room;
       if (room.id !== roomId) {
         if(roomId)cameraPositions.set(roomId,[angle,elevation]);
         roomId = room.id;
@@ -712,6 +753,7 @@ export function createModelViewer(canvas) {
         if (room.id === "altair") kind = "kit";
         build(kind);
         const bounds = new T.Box3().setFromObject(root);
+        ground.position.y=bounds.min.y-.012;
         bounds.getCenter(target);
         const size = bounds.getSize(new T.Vector3());
         extent = Math.max(size.x * 0.83, size.y * 1.05, size.z * 0.94, 1.78);
@@ -754,6 +796,7 @@ export function createModelViewer(canvas) {
       for (const g of [boxGeo, cylGeo, ballGeo, torusGeo, ...gearGeo.values()])
         g.dispose();
       for (const m of Object.values(palette)) m.dispose();
+      environment.dispose();ground.geometry.dispose();ground.material.dispose();
       renderer.dispose();
     },
   };

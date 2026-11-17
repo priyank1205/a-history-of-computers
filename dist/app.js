@@ -3,7 +3,7 @@ let tour;
 import {restore,stored,clamp,movement,countValue} from './model.js';
 const $=id=>document.getElementById(id),state=restore(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 if(location.hash==='#pascaline')state.place='machine';else if(location.hash==='#table')state.place='table';
-let view,playing=false,lastTime=0,animation=0,audio=null,sounding=false,modalKind='';
+let view,sceneLoading=null,playing=false,lastTime=0,animation=0,audio=null,sounding=false,modalKind='';
 const glyphs={right:'<path d="M4 12h15m-6-6 6 6-6 6"/>',sound:'<path d="M3 10h4l5-4v12l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12"/>',mute:'<path d="M3 10h4l5-4v12l-5-4H3zM16 9l5 6m0-6-5 6"/>',grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',book:'<path d="M3 5q4-2 9 1 5-3 9-1v13q-5-2-9 1-5-3-9-1zm9 1v13"/>',zoom:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>',orbit:'<ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="3"/>',home:'<path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="2"/>',reset:'<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>'};
 const icon=n=>'<i><svg viewBox="0 0 24 24" aria-hidden="true">'+glyphs[n]+'</svg></i>';
 document.querySelectorAll('i[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
@@ -13,7 +13,7 @@ $('sound').innerHTML=icon('mute')+'<span>Sound off</span>';$('sound').setAttribu
 function save(){stored(state)}
 function update(){view?.update();save()}
 function stop(){playing=false;cancelAnimationFrame(animation);lastTime=0}
-function go(place,thread=false){stop();if(thread){state.origin={group:state.group,quantity:state.quantity,markerRow:state.markerRow,camera:{...state.cameras.table}};state.cut=true;state.chain=false;state.t=0;}state.place=place;try{history.replaceState(null,'',place==='table'?'#table':'#pascaline')}catch{}if($('drawer').open)$('drawer').close();render()}
+function go(place,thread=false){stop();if(thread){state.origin={group:state.group,quantity:state.quantity,markerRow:state.markerRow,camera:{...state.cameras.table}};state.cut=true;state.chain=false;state.t=0;}state.place=place;try{history.replaceState(null,'',place==='table'?'#table':'#pascaline')}catch{}if($('drawer').open)$('drawer').close();render();if(!view)ensureScene()}
 function back(){if(state.origin){state.group=state.origin.group;state.quantity=state.origin.quantity;state.markerRow=state.origin.markerRow||'ten';state.cameras.table={...state.origin.camera};state.origin=null}go('table')}
 function gather(){if(state.place!=='table'||state.group!==0)return;state.group=1;sound();render()}
 function exchange(){if(state.place!=='table'||state.group!==1)return;state.group=2;state.markerRow='ten';sound(780);render()}
@@ -84,7 +84,8 @@ $('index').onclick=$('gallery').onclick=()=>show('index');$('notes').onclick=()=
 for(const k of ['orbit','zoom','home'])$(k).onclick=()=>view?.camera(k);
 window.addEventListener('pagehide',save);
 render();
-tour=collection(go,stop,()=>state.place==='machine'?'pascaline':'table');
+tour=collection(go,stop,()=>state.place==='machine'?'pascaline':'table',{capture:()=>JSON.parse(JSON.stringify(state)),restore:saved=>Object.assign(state,saved)});
 const events={gather,exchange,turn,play,save,moveMarker,inspect:()=>show('lever')};
 function illustrate(){if($('fallback').hidden===false)return;$('scene').hidden=true;$('fallback').hidden=false;$('view-tag').textContent='ILLUSTRATED STUDY';import('./illustrated.js').then(({illustrated})=>{view=illustrated($('fallback'),state,events);view.update()})}
-try{const {createScene}=await import('./scene.js');view=createScene($('scene'),state,events);$('scene').addEventListener('webglcontextlost',e=>{e.preventDefault();illustrate()})}catch(err){console.warn('Using the illustrated exhibit.',err);illustrate()}
+function ensureScene(){sceneLoading??=import('./scene.js').then(({createScene})=>{view=createScene($('scene'),state,events);$('scene').addEventListener('webglcontextlost',e=>{e.preventDefault();illustrate()});}).catch(err=>{console.warn('Using the illustrated exhibit.',err);illustrate();});return sceneLoading;}
+if(!document.body.classList.contains('expanded-room'))ensureScene();
