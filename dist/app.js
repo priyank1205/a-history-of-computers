@@ -88,4 +88,4 @@ tour=collection(go,stop,()=>state.place==='machine'?'pascaline':'table',{capture
 const events={gather,exchange,turn,play,save,moveMarker,inspect:()=>show('lever')};
 function illustrate(){if($('fallback').hidden===false)return;$('scene').hidden=true;$('fallback').hidden=false;$('view-tag').textContent='ILLUSTRATED STUDY';import('./illustrated.js').then(({illustrated})=>{view=illustrated($('fallback'),state,events);view.update()})}
 function ensureScene(){sceneLoading??=import('./scene.js').then(({createScene})=>{view=createScene($('scene'),state,events);$('scene').addEventListener('webglcontextlost',e=>{e.preventDefault();illustrate()});}).catch(err=>{console.warn('Using the illustrated exhibit.',err);illustrate();});return sceneLoading;}
-if(!document.body.classList.contains('expanded-room'))ensureScene();
+if(!document.body.classList.contains('expanded-room')&&!document.body.classList.contains('history-home'))ensureScene();
