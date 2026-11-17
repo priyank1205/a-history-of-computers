@@ -676,15 +676,18 @@ export function createModelViewer(canvas) {
       }
     }
   }
-  const cameraPositions=new Map();
+  const cameraPositions=new Map(),fittingSize=new T.Vector3(4,3,2);
   let renderW=0,renderH=0;
   function render() {
     raf = 0;
     let w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!root || !w || !h) return;
-    const a = w / h,
-      view = extent * 0.61 * Math.max(1, 1.42 / a);
+    const a = w / h;
+    // Fit the visible object to the stage, including its depth as the camera orbits.
+    const horizontal=(Math.abs(Math.cos(angle))*fittingSize.x+Math.abs(Math.sin(angle))*fittingSize.z)/2;
+    const vertical=(Math.abs(Math.sin(angle)*Math.sin(elevation))*fittingSize.x+Math.abs(Math.cos(elevation))*fittingSize.y+Math.abs(Math.cos(angle)*Math.sin(elevation))*fittingSize.z)/2;
+    const view=Math.max(vertical,horizontal/a,.5)*1.16;
     if(w!==renderW||h!==renderH){renderer.setSize(w,h,false);renderW=w;renderH=h;}
     camera.left = -view * a;
     camera.right = view * a;
@@ -756,6 +759,7 @@ export function createModelViewer(canvas) {
         ground.position.y=bounds.min.y-.012;
         bounds.getCenter(target);
         const size = bounds.getSize(new T.Vector3());
+        fittingSize.copy(size);
         extent = Math.max(size.x * 0.83, size.y * 1.05, size.z * 0.94, 1.78);
         if (
           [

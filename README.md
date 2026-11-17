@@ -4,11 +4,11 @@
 
 ## Visitor experience
 
-- Five gallery bands and a 32-stop timeline keep the chronology visible.
+- A light editorial heading and full-width studio stage place the object first. Five quiet gallery links follow the experiment; the full 32-stop chronology is available in the collection.
 - The collection atlas includes working-diagram previews, search, and gallery filters.
 - Each room connects its motivating question, earlier constraint, new capability, and mechanism.
 - The object view emphasizes physical form; the mechanism view follows a bounded calculation.
-- Experiments have play/pause, previous/next phase, named phases, continuous rewind, and playback speed. Reduced motion advances one phase at a time.
+- Experiments have play/pause, previous/next phase, and playback speed. Named phases and continuous rewind sit inside the optional sequence inspector. Reduced motion advances one phase at a time.
 - Binary inputs and tape cells can be toggled individually. Six loom selectors support all 64 patterns. The Alto study accepts any of 64 pixels. The Web study has operable document links and a request/response sequence.
 - Local browser storage remembers exhibit positions. Idea excursions retain a separate return stack, including the original table and calculator state.
 
