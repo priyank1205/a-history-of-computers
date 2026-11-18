@@ -44,5 +44,5 @@ export function illustrated(c,s,events){
  c.onpointercancel=()=>{start=null;delta=null;update()};
  wood.onload=coin.onload=cloth.onload=update;new ResizeObserver(update).observe(c);
  return {update,camera(k){const cfg=camera();if(k==='orbit')cfg.angle=cfg.angle>.18?-.18:cfg.angle+.15;
- else if(k==='zoom')cfg.zoom=cfg.zoom>=1.45?1:cfg.zoom+.25;else Object.assign(cfg,{angle:0,zoom:1,pitch:0});update();events.save()}}
+ else if(k==='zoom')cfg.zoom=Math.min(2.5,cfg.zoom*1.25);else if(k==='zoomout')cfg.zoom=Math.max(.7,cfg.zoom*.8);else Object.assign(cfg,{angle:0,zoom:1,pitch:0});update();events.save()}}
 }

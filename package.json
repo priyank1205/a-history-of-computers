@@ -3,7 +3,7 @@
   "private": true,
   "description": "32 connected, operable studies in the history of computing",
   "scripts": {
-    "verify": "node scripts/verify.cjs && node scripts/verify-models.cjs",
+    "verify": "node scripts/verify.cjs && node scripts/verify-models.cjs && node scripts/verify-model-state.mjs && node scripts/verify-3d-interactions.cjs",
     "offline": "node scripts/pack-offline.cjs"
   },
   "devDependencies": {
@@ -11,5 +11,8 @@
     "esbuild": "0.25.12",
     "jsdom": "29.1.1"
   },
-  "engines": {"node": ">=22.13.0"}
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "type": "module"
 }
