@@ -48,10 +48,40 @@ function setup({saved,hash='#table',motion=false,fullApp=false}={}){
  $('index').click();$('find-room').value='zz-no-match';$('find-room').dispatchEvent(new w.Event('input'));assert.ok($('index-rooms').textContent.includes('No exhibits found'));$('find-room').value='memory';$('find-room').dispatchEvent(new w.Event('input'));assert.ok(w.document.querySelectorAll('.exhibit-card').length>0);
  // Gallery filters remain usable with search and include all rooms when cleared.
  $('find-room').value='';$('find-room').dispatchEvent(new w.Event('input'));for(let i=0;i<7;i++){w.document.querySelector('[data-filter="'+i+'"]').click();assert.equal(w.document.querySelectorAll('.index-gallery').length,1);}w.document.querySelector('[data-filter="-1"]').click();assert.equal(w.document.querySelectorAll('.exhibit-card').length,32);
- enter('mapreduce');$('study-stops').children[2].click();w.dispatchEvent(new w.Event('pagehide'));const saved=JSON.parse(w.localStorage.getItem('history-rooms-v2'));const restored=setup({saved,hash:''});assert.ok(restored.w.document.body.classList.contains('history-home'));assert.ok(restored.w.document.getElementById('resume-history').textContent.includes('MapReduce'));restored.w.document.getElementById('resume-history').click();assert.equal(restored.w.document.getElementById('study-title').textContent,'MapReduce');assert.equal(restored.w.document.getElementById('study-stops').children[2].getAttribute('aria-pressed'),'true');
- // The historical overview is the new entry point, with every exhibit in exactly one era.
+ enter('mapreduce');$('study-stops').children[2].click();w.dispatchEvent(new w.Event('pagehide'));const saved=JSON.parse(w.localStorage.getItem('history-rooms-v2'));const restored=setup({saved,hash:'#history'});assert.ok(restored.w.document.body.classList.contains('history-home'));assert.ok(restored.w.document.getElementById('resume-history').textContent.includes('MapReduce'));restored.w.document.getElementById('resume-history').click();assert.equal(restored.w.document.getElementById('study-title').textContent,'MapReduce');assert.equal(restored.w.document.getElementById('study-stops').children[2].getAttribute('aria-pressed'),'true');
+ // The museum defaults to the shared entrance. Historical deep links and older visits still work.
+ const shared=setup({saved,hash:''}),m=id=>shared.w.document.getElementById('wm-'+id);
+ assert(shared.w.document.body.classList.contains('museum-mode'));
+ assert.equal(m('histories').querySelectorAll('.wm-jacket').length,2);
+ assert(m('resume').textContent.includes('MapReduce'));
+ shared.dom.window.close();
+ // The Computing overview contains every exhibit in exactly one era.
  const overview=setup({hash:'#history'}),o=id=>overview.w.document.getElementById(id);
  assert.ok(overview.w.document.body.classList.contains('history-home'));assert.equal(o('history-home').querySelectorAll('.era-story').length,7);assert.equal(o('history-home').querySelectorAll('.era-room-list [data-history-room]').length,32);
+ // Cover controls, a byte of drawing data, timeline and searchable previews.
+ const hero=overview.w.document;
+ assert.equal(hero.querySelectorAll('[data-open-era]').length,7);
+ for (const img of hero.querySelectorAll('img')) assert(fs.existsSync(path.join(root,'dist',img.getAttribute('src'))));
+ o('plate-prev').click();assert(o('plate-label').textContent.includes('AI accelerator'));
+ o('plate-next').click();assert(o('plate-label').textContent.includes('Macintosh'));
+ o('plate-open').click();assert.equal(hero.querySelectorAll('.pixel-board button').length,64);
+ const first=hero.querySelector('.pixel-board button');
+ first.click();assert.equal(hero.querySelector('.bit-rows span').textContent,'10000000');
+ assert.equal(o('drawing').hidden,false);
+ hero.querySelector('.bitmap-options button:nth-child(2)').click();assert.equal(o('drawing').hidden,true);
+ o('drawer').close();
+ o('timeline-link').click();assert.equal(overview.w.location.hash,'#timeline');
+ o('timeline-format').click();assert.equal(o('timeline-format').getAttribute('aria-pressed'),'true');
+ o('timeline-format').click();assert.equal(o('timeline-format').getAttribute('aria-pressed'),'false');
+ overview.w.dispatchEvent(new overview.w.KeyboardEvent('keydown',{key:'/'}));
+ assert.equal(hero.activeElement,o('find-room'));
+ assert.equal(hero.querySelectorAll('.exhibit-preview img').length,32);
+ for(const img of hero.querySelectorAll('.exhibit-preview img'))assert(fs.existsSync(path.join(root,'dist',img.getAttribute('src'))));
+ o('preview-diagrams').click();assert.equal(hero.querySelectorAll('[data-preview]').length,32);
+ o('find-room').value='lovelace Babbage';o('find-room').dispatchEvent(new overview.w.Event('input'));
+ assert(hero.querySelector('[data-room="analytical-engine"]'));
+ o('preview-models').click();assert(hero.querySelector('[data-room="analytical-engine"] img'));
+ o('drawer').close();
  const ids=overview.w.HistoryData.eras.flatMap(e=>e.rooms);assert.equal(new Set(ids).size,32);assert.deepEqual([...ids],[...rooms.map(r=>r.id)]);
  for(const era of overview.w.HistoryData.eras){o('history-home').querySelector('[data-open-era="'+era.id+'"]').click();assert.equal(overview.w.location.hash,'#era-'+era.id);assert.ok(overview.w.document.body.classList.contains('history-home'));}
  o('begin-history').click();assert.equal(overview.w.location.hash,'#table');assert.ok(!overview.w.document.body.classList.contains('history-home'));
@@ -64,9 +94,9 @@ function setup({saved,hash='#table',motion=false,fullApp=false}={}){
  // Exercise the original table and carry through the complete application wiring.
  const integrated=setup({fullApp:true});const actual=id=>integrated.w.document.getElementById(id);actual('primary').click();actual('primary').click();assert.equal(actual('read-value').textContent,'10');actual('primary').click();assert.equal(integrated.w.location.hash,'#pascaline');actual('phases').lastChild.click();assert.equal(actual('read-value').textContent,'10');actual('index').click();integrated.w.document.querySelector('[data-room="binary"]').click();assert.equal(actual('study-title').textContent,'Shannon’s switching circuits');
  const reduce=setup({hash:'#tape',motion:true});reduce.w.document.getElementById('study-play').click();assert.equal(reduce.w.document.getElementById('study-phase').textContent,'STEP 02 / 04');
- for(const file of ['museum.css','experience.css','history.css','models.css']){const errors=[];cssTree.parse(fs.readFileSync(path.join(root,'dist',file),'utf8'),{onParseError:e=>errors.push(e)});assert.equal(errors.length,0,file);}
+ for(const file of ['museum.css','experience.css','history.css','models.css','exhibition.css','museum/home.css','museum/screen.css','workshop/workshop.css','workshop/computing.css','workshop/design.css','time/time.css']){const errors=[];cssTree.parse(fs.readFileSync(path.join(root,'dist',file),'utf8'),{onParseError:e=>errors.push(e)});assert.equal(errors.length,0,file);}
  // Parse and bundle every module, including the independent WebGL viewer.
  for(const file of ['app.js','collection-model.js'])build(file,'Verify');
- console.log(JSON.stringify({rooms:32,optionPhaseChecks:phaseChecks,customInputs:['binary','jacquard','tape','alto','web'],verified:['index previews and filters','evidence records','step backward','continuous rewind','idea return with exact state','legacy return','saved session restoration','reduced motion','CSS parsing','complete module bundles','seven-era overview','all 32 chronological transitions','historical names and people','resume from overview']},null,2));
+ console.log(JSON.stringify({rooms:32,optionPhaseChecks:phaseChecks,customInputs:['binary','jacquard','tape','alto','web'],verified:['featured objects and drawing','timeline layouts','search shortcut','index previews and filters','evidence records','step backward','continuous rewind','idea return with exact state','legacy return','saved session restoration','reduced motion','CSS parsing','complete module bundles','seven-era overview','all 32 chronological transitions','historical names and people','resume from overview']},null,2));
  await new Promise(resolve=>setImmediate(resolve));dom.window.close();restored.dom.window.close();reduce.dom.window.close();integrated.dom.window.close();overview.dom.window.close();
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,50 @@
+// These are illustrations, separate from the working models and their historical evidence.
+export const cover = {
+  src: 'plates/macintosh.webp', name: 'Apple Macintosh', date: '1984',
+  alt: 'A cream desktop computer with a smiling amber pixel face, keyboard and mouse',
+};
+export const plates = [
+  {src:'plates/pascaline.webp', name:'Pascal’s calculator', date:'1652', short:'Early calculation', room:'pascaline'},
+  {src:'plates/cards.webp', name:'Jacquard cards', date:'Early 1800s', short:'Punched cards', room:'jacquard'},
+  {src:'plates/eniac.webp', name:'ENIAC', date:'1946', short:'Electronic machines', room:'eniac'},
+  {src:'plates/mainframe.webp', name:'Magnetic tape drive', date:'1960s', short:'Mainframes', room:'system360'},
+  {src:'plates/alto.webp', name:'Xerox Alto', date:'1973', short:'Personal computing', room:'alto'},
+  {src:'plates/web.webp', name:'NeXT workstation', date:'1990', short:'A connected world', room:'web'},
+  {src:'plates/chip.webp', name:'AI accelerator', date:'2020s', short:'New frontiers', room:'accelerator'},
+];
+
+// Rendered directly from each model's default camera and initial state.
+export const previews = {
+  'table':'plates/models/table.webp',
+  'antikythera':'plates/models/antikythera.webp',
+  'place-value':'plates/models/place-value.webp',
+  'slide-rule':'plates/models/slide-rule.webp',
+  'pascaline':'plates/models/pascaline.webp',
+  'human-computers':'plates/models/human-computers.webp',
+  'jacquard':'plates/models/jacquard.webp',
+  'analytical-engine':'plates/models/analytical-engine.webp',
+  'hollerith':'plates/models/hollerith.webp',
+  'tape':'plates/models/tape.webp',
+  'binary':'plates/models/binary.webp',
+  'relay':'plates/models/relay.webp',
+  'eniac':'plates/models/eniac.webp',
+  'transistor':'plates/models/transistor.webp',
+  'baby':'plates/models/baby.webp',
+  'core':'plates/models/core.webp',
+  'fortran':'plates/models/fortran.webp',
+  'planar':'plates/models/planar.webp',
+  'ctss':'plates/models/ctss.webp',
+  'system360':'plates/models/system360.webp',
+  'arpanet':'plates/models/arpanet.webp',
+  'chip4004':'plates/models/chip4004.webp',
+  'alto':'plates/models/alto.webp',
+  'altair':'plates/models/altair.webp',
+  'internet':'plates/models/internet.webp',
+  'web':'plates/models/web.webp',
+  'param':'plates/models/param.webp',
+  'mapreduce':'plates/models/mapreduce.webp',
+  'mobile':'plates/models/mobile.webp',
+  'accelerator':'plates/models/accelerator.webp',
+  'quantum':'plates/models/quantum.webp',
+  'exascale':'plates/models/exascale.webp',
+};

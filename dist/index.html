@@ -1,16 +1,65 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f7f2"><meta name="description" content="Follow seven eras in the history of computers, from ancient instruments to electronic machines, personal computing and the contemporary frontier. Explore the people and operate 32 working studies."><title>A history of computers · An interactive history</title><link rel="stylesheet" href="museum.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="history.css"><link rel="stylesheet" href="models.css"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%238c472d'/%3E%3Cpath d='M9 31Q20 -4 31 31M13 31Q20 7 27 31M17 31Q20 18 23 31' fill='none' stroke='%23f4ebd4' stroke-width='2'/%3E%3C/svg%3E"></head>
-<body><header class="mast"><a class="identity" href="#table" aria-label="A history of computers, counting table"><svg viewBox="0 0 45 42" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 35Q21 -23 41 35M8 35Q22 -11 36 35M13 35Q22 2 31 35M18 35Q22 16 26 35"/><path d="M3 36h38"/></g></svg><span>A history of computers</span></a><nav><button class="nav-link current" id="gallery">History</button><button class="nav-link" id="catalogue">Exhibits <span aria-hidden="true">↗</span></button><button class="nav-link" id="notes">About this object</button></nav><button class="sound" id="sound" aria-pressed="false"><i data-icon="sound"></i><span>Sound off</span></button></header>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
+  <meta name="description" content="Explore the histories of computers and design through working models, hands-on experiments and guided tours at The Working Museum.">
+  <title>The Working Museum</title>
+  <link rel="preload" as="font" href="fonts/geist.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="fonts/newsreader-italic.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="museum.css">
+  <link rel="stylesheet" href="experience.css">
+  <link rel="stylesheet" href="models.css">
+  <link rel="stylesheet" href="history.css">
+  <link rel="stylesheet" href="exhibition.css">
+  <link rel="stylesheet" href="design/design.css">
+  <link rel="stylesheet" href="museum/home.css">
+  <link rel="stylesheet" href="museum/screen.css">
+  <link rel="stylesheet" href="workshop/workshop.css">
+  <link rel="stylesheet" href="workshop/computing.css">
+  <link rel="stylesheet" href="workshop/design.css">
+  <link rel="stylesheet" href="time/time.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 1h26v24H18v3h6v3H8v-3h6v-3H3z' fill='%231c1c19'/%3E%3Cpath d='M9 7h3v5H9zm11 0h3v5h-3zM9 15h3v3H9zm11 0h3v3h-3zm-8 3h8v3h-8z' fill='%23ff6125'/%3E%3C/svg%3E">
+</head>
+<body class="history-home wm-loading">
+<noscript>The Working Museum needs JavaScript to run its interactive exhibits. Please enable JavaScript and refresh the page.</noscript>
+<header class="mast">
+  <a class="identity" href="#history" aria-label="A history of computers, overview">
+    <svg viewBox="0 0 36 34" aria-hidden="true" fill="currentColor">
+      <path fill-rule="evenodd" d="M3 0h30v3h3v21h-3v3H21v4h6v3H9v-3h6v-4H3v-3H0V3h3zm1 4v19h28V4z"/>
+      <path d="M9 8h3v5H9zm15 0h3v5h-3zM9 14h3v3H9zm15 0h3v3h-3zm-12 3h12v3H12z"/>
+    </svg>
+    <span>A history of computers</span>
+  </a>
+  <nav id="main-nav" aria-label="Main">
+    <button class="nav-link" id="gallery">Overview</button>
+    <button class="nav-link" id="timeline-link">Timeline</button>
+    <button class="nav-link" id="catalogue">Exhibits</button>
+    <button class="nav-link" id="notes">About</button>
+    <a class="nav-link design-switch" href="#design"><svg viewBox="0 0 40 16" aria-hidden="true"><circle fill="#e53220" cx="7" cy="8" r="7"/><path fill="#285cc1" d="M15 2h12v12H15z"/><path fill="currentColor" d="M25 15h15L32.5 1z"/></svg>Design ↗</a>
+  </nav>
+  <div class="utilities">
+    <button class="sound" id="sound" aria-pressed="false"><i data-icon="sound"></i><span>Sound off</span></button>
+    <button id="search" aria-label="Search exhibits" aria-keyshortcuts="/" title="Search exhibits (/)">
+      <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="m15.5 15.5 5.5 5.5"/></svg>
+    </button>
+    <button id="menu" aria-label="Navigation" aria-expanded="false" aria-controls="main-nav">
+      <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg>
+    </button>
+  </div>
+</header>
 <main><div class="chapter-strip"><span><b class="copper">CHAPTER I</b><span class="rule"></span> THE ART OF COUNTING</span><button id="index"><i data-icon="grid"></i> Exhibit index</button></div>
-<section class="exhibit-heading legacy-heading"><div class="heading-title"><div class="folio"><span class="dot"></span><span id="folio">OBJECT 01 / 02</span></div><h1 id="title" tabindex="-1">The Counting Table.</h1></div><div class="heading-description"><p id="description">Before machines could count, our hands did the work. Gather ten counters and trade them for a single ten.</p><button class="evidence" id="inspect-notes"><i data-icon="book"></i> Object record <span>↗</span></button></div></section>
-<section class="stage" id="stage" aria-label="Interactive exhibit"><div class="stage-grid"></div><div id="viewport"><canvas id="scene" aria-label="Interactive three-dimensional artifact. Use the controls below for a keyboard alternative."></canvas><canvas id="fallback" hidden aria-label="Illustrated artifact"></canvas></div>
+<section class="exhibit-heading legacy-heading"><div class="heading-title"><div class="folio"><span class="dot"></span><span id="folio">OBJECT 01 / 02</span></div><h1 id="title" tabindex="-1">The Counting Table.</h1></div><div class="heading-description"><p id="description">Before machines could count, our hands did the work. Gather ten counters and trade them for a single ten.</p><button class="evidence" id="inspect-notes"><i data-icon="book"></i> Object record</button></div></section>
+<div class="workbench legacy-workbench"><section class="stage" id="stage" aria-label="Interactive exhibit"><div class="stage-grid"></div><div id="viewport"><canvas id="scene" aria-label="Interactive three-dimensional artifact. Use the controls below for a keyboard alternative."></canvas><canvas id="fallback" hidden aria-label="Illustrated artifact"></canvas></div>
 
 <div id="annotation-layer" aria-hidden="true"></div>
 <div class="scene-tag"><span class="live-dot"></span><span id="view-tag">3D STUDY</span></div>
 <div class="reading" aria-label="Live value"><span id="read-label">VALUE ON THE TABLE</span><div><strong id="read-value">10</strong><span id="read-expression">6 + 4</span></div></div>
 <div class="scene-credit" id="credit">FIG. 01 &nbsp;/&nbsp; RECKONING BOARD</div><div class="camera-tools"><button id="orbit" title="Rotate view" aria-label="Rotate view"><i data-icon="orbit"></i></button><button id="zoom" title="Zoom in" aria-label="Zoom in"><i data-icon="zoom"></i></button><button id="zoomout" title="Zoom out" aria-label="Zoom out"><span aria-hidden="true">−</span></button><button id="home" title="Restore camera" aria-label="Restore camera"><i data-icon="home"></i></button></div></section>
-<section class="desk" aria-label="Interaction controls"><div class="step"><div class="eyebrow"><span class="tick"></span><span id="mode">AT THE TABLE</span> <span id="stepno">01 / 03</span></div><h2 id="action-title">Bring the counters together.</h2><p id="caption" role="status">Drag either group onto the other, or use the button.</p></div><div class="actions"><button id="primary" class="primary">Gather counters <i data-icon="right"></i></button><button id="aux" class="minor" hidden></button><button id="reset" class="reset" title="Reset interaction" aria-label="Reset interaction"><i data-icon="reset"></i></button></div></section>
+<div class="control-column"><section class="desk" aria-label="Interaction controls"><div class="step"><div class="eyebrow"><span class="tick"></span><span id="mode">AT THE TABLE</span> <span id="stepno">01 / 03</span></div><h2 id="action-title">Bring the counters together.</h2><p id="caption" role="status">Drag either group onto the other, or use the button.</p></div><div class="actions"><button id="primary" class="primary">Gather counters <i data-icon="right"></i></button><button id="aux" class="minor" hidden></button><button id="reset" class="reset" title="Reset interaction" aria-label="Reset interaction"><i data-icon="reset"></i></button></div></section>
 <section id="mechanism-strip" hidden aria-label="Carry sequence"><div class="sequence-name">Carry sequence</div><div id="phases"></div></section>
 <div class="advanced" id="advanced" hidden></div>
+</div></div>
 <section class="journey"><div class="journey-head"><span class="eyebrow">EXHIBIT RAIL</span><span>Chapter I <span class="divide">/</span> 2 objects</span></div><div class="rail"><button id="table-tab" class="rail-stop selected"><span class="node"></span><span><small>01 &nbsp;·&nbsp; HAND RECKONING</small><strong>The Counting Table</strong></span></button><button id="machine-tab" class="rail-stop"><span class="node"></span><span><small>02 &nbsp;·&nbsp; FRANCE, 1652</small><strong>Pascal’s Calculator</strong></span><i data-icon="right"></i></button></div></section>
 </main><dialog id="drawer" aria-labelledby="drawer-title"><div class="drawer-top"><span class="eyebrow">A HISTORY OF COMPUTERS</span><button id="close" aria-label="Close panel">×</button></div><div id="drawer-body"></div></dialog><script type="module" src="app.js"></script></body></html>

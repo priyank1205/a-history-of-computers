@@ -1,0 +1,65 @@
+/* The painted face is centered at (537, 281) on the original 1536 × 1024 plate.
+   Fade in the glass around the new pixels so the reflection stays intact. */
+#wm-face{
+  position:absolute;left:34.96%;top:27.44%;width:14%;height:auto;aspect-ratio:1;
+  transform:translate(-50%,-50%) rotate(.8deg) skewX(2deg);
+  box-sizing:border-box;padding:2.95%;pointer-events:none;image-rendering:pixelated;
+  background:linear-gradient(150deg,#343539,#242529 50%,#191a1b 85%);
+  mask-image:radial-gradient(ellipse closest-side,#000 84%,transparent);
+}
+#wm-screen{
+  margin:auto;width:min(32rem,calc(100vw - 24px));height:fit-content;max-height:94dvh;
+  padding:clamp(18px,4.5vw,32px);border:0;border-radius:14px;
+  background:var(--paper);color:var(--ink);box-shadow:0 24px 80px #201d1836;
+  font:400 1rem/1.48 var(--sans);letter-spacing:-.018em;animation:none;
+}
+#wm-screen header,#wm-screen header>div,#wm-screen header button{display:flex;align-items:center}
+#wm-screen header{justify-content:space-between}
+#wm-screen header>div{gap:10px;font:500 .79rem/1.25 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+#wm-screen header>div svg,#wm-screen-title span{color:#ec441c}
+#wm-screen header button{
+  justify-content:center;width:42px;height:42px;margin:-6px -6px -6px 0;
+  border:1px solid #d7d6cd;border-radius:50%;
+}
+#wm-screen header button:hover,#wm-screen .bitmap-options button:hover{border-color:currentColor}
+#wm-screen-title{
+  margin:20px 0 10px;font:550 clamp(2.2rem,8vw,3rem)/1.08 var(--sans);letter-spacing:-.055em;
+}
+#wm-screen-title em{font:italic 440 1.2em/.85 Newsreader,Georgia,serif;letter-spacing:-.045em}
+#wm-screen-help{color:#53534d;text-wrap:pretty}
+#wm-screen .bitmap{
+  margin:19px 0 14px;gap:6%;padding:5%;grid-template-columns:2fr 1fr;
+  background:#202124;border-radius:9px;
+}
+#wm-screen .pixel-board{gap:clamp(2px,.65vw,4px);grid-template-rows:repeat(8,1fr)}
+#wm-screen .pixel-board button{background:#3d3e42;border-radius:2px;cursor:crosshair}
+#wm-screen .pixel-board button[aria-pressed=true]{background:#f1f4fc;box-shadow:0 0 8px #e3e8ff36}
+#wm-screen .pixel-board button:focus-visible{outline:2px solid #ff744e;outline-offset:0}
+@media(hover:hover){#wm-screen .pixel-board button:hover{outline:2px solid #ff744e;outline-offset:0}}
+#wm-screen .bit-rows{
+  justify-items:center;font:450 clamp(.78rem,3.7vw,1.14rem)/1 var(--mono);
+  color:#d7d7da;letter-spacing:.1em;
+}
+#wm-screen .bit-rows .lit{color:#ff9579}
+#wm-screen .bitmap-options{gap:7px;flex-wrap:wrap}
+#wm-screen .bitmap-options button{
+  min-height:43px;padding:8px 14px;border:1px solid #c7c6bc;border-radius:6px;
+  font-weight:520;font-size:.93rem;
+}
+#wm-screen .bitmap-options button:last-child{margin-left:auto;background:var(--ink);border-color:var(--ink);color:white}
+#wm-screen .bitmap-options button:last-child:hover{background:#af2a0d;border-color:#af2a0d}
+#wm-screen footer{
+  margin-top:22px;padding-top:16px;color:#5c5b55;
+  border-top:1px solid var(--line);font-size:.92rem;line-height:1.5;
+}
+#wm-screen footer a{white-space:nowrap;text-underline-offset:3px;color:#a4290e;font-weight:540}
+@media(max-width:414px){
+  #wm-screen .bitmap{grid-template-columns:2.4fr 1fr;gap:4%;padding:4%}
+  #wm-screen .pixel-board{gap:2px}
+  #wm-screen .bitmap-options button{padding:7px 10px;font-size:.865rem}
+  #wm-screen .bit-rows{letter-spacing:.04em}
+}
+@media(max-width:365px){
+  #wm-screen .bitmap-options button{flex:auto}
+  #wm-screen .bitmap-options button:last-child{width:100%}
+}

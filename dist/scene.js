@@ -81,10 +81,42 @@ export function createScene(canvas,state,events){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let press=null,rect,renderWidth=0,renderHeight=0,pinchDistance=0;const touches=new Map();const visualCameras=Object.fromEntries(Object.entries(state.cameras).map(([key,value])=>[key,{...value}]));
  function ckey(){return state.place==='table'?'table':state.cut?'inside':'machine'}
- function layout(){rect=canvas.getBoundingClientRect();if(!rect.width)return;const aspect=rect.width/rect.height;if(renderWidth!==rect.width||renderHeight!==rect.height){r.setSize(rect.width,rect.height,false);renderWidth=rect.width;renderHeight=rect.height}let cfg=visualCameras[ckey()],insideView=ckey()==='inside';let height=(insideView?Math.max(2.95,4.9/aspect):Math.max(4.75,8.35/aspect))/cfg.zoom;
- camera.left=-height*aspect/2;camera.right=-camera.left;camera.top=height/2;camera.bottom=-height/2;camera.near=.1;camera.far=100;camera.updateProjectionMatrix();
- let yaw=(insideView?.27:-.38)+cfg.angle,pitch=clamp((insideView?.57:.78)+cfg.pitch,.26,1.34),dist=14;
- target.set(insideView?1.48:0,insideView?.79:.24,0);camera.position.set(target.x+dist*Math.sin(yaw)*Math.cos(pitch),target.y+dist*Math.sin(pitch),target.z+dist*Math.cos(yaw)*Math.cos(pitch));camera.lookAt(target);camera.updateMatrixWorld()}
+ // Measure the resting assemblies once so moving a counter or lifting the lid
+ // doesn't make the camera chase it. The base stays visible in both machine views.
+ const base=new T.Box3(),viewBounds=new T.Box3(),projected=new T.Box3();
+ for(const obj of machine.children)if(obj!==shell&&obj!==inside)base.expandByObject(obj);
+ const frames={
+  table:[new T.Box3().setFromObject(board)],
+  machine:[base,new T.Box3().setFromObject(shell)],
+  inside:[base,new T.Box3().setFromObject(inside)]
+ };
+ function layout(){
+  rect=canvas.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const aspect=rect.width/rect.height;
+  if(renderWidth!==rect.width||renderHeight!==rect.height){
+   r.setSize(rect.width,rect.height,false);renderWidth=rect.width;renderHeight=rect.height;
+  }
+  const key=ckey(),cfg=visualCameras[key],insideView=key==='inside';
+  const yaw=(insideView?.27:-.38)+cfg.angle,pitch=clamp((insideView?.57:.78)+cfg.pitch,.26,1.34),dist=14;
+  target.set(insideView?1.48:0,insideView?.79:.24,0);
+  camera.position.set(target.x+dist*Math.sin(yaw)*Math.cos(pitch),target.y+dist*Math.sin(pitch),dist*Math.cos(yaw)*Math.cos(pitch));
+  camera.lookAt(target);
+  camera.updateMatrixWorld();
+  // Project into camera space at the current angle, then fit both axes with
+  // breathing room. Zoom still closes in on the active wheels in the cutaway.
+  viewBounds.makeEmpty();
+  for(const box of frames[key])viewBounds.union(projected.copy(box).applyMatrix4(camera.matrixWorldInverse));
+  const {min,max}=viewBounds;
+  const halfHeight=Math.max((max.y-min.y)/.86,(max.x-min.x)/(.9*aspect))/2;
+  const cx=(min.x+max.x)/2,cy=(min.y+max.y)/2;
+  camera.left=(cx-halfHeight*aspect)/cfg.zoom;
+  camera.right=(cx+halfHeight*aspect)/cfg.zoom;
+  camera.top=(cy+halfHeight)/cfg.zoom;
+  camera.bottom=(cy-halfHeight)/cfg.zoom;
+  camera.near=.1;camera.far=100;
+  camera.updateProjectionMatrix();
+ }
  function refresh(){layout();redraw()}
  function frame(now){raf=0;const dt=Math.min(.06,(now-last)/1000||.016);last=now;let cameraMoving=false;const visual=visualCameras[ckey()],desired=state.cameras[ckey()];for(const key of ['angle','pitch','zoom']){visual[key]=reduced.matches?desired[key]:T.MathUtils.damp(visual[key],desired[key],12,dt);if(Math.abs(visual[key]-desired[key])<.0005)visual[key]=desired[key];else cameraMoving=true;}layout();let a=state.group>=1?1:0,b=state.group===2?1:0;const advance=(x,to)=>reduced.matches?to:T.MathUtils.damp(x,to,9,dt);joining=advance(joining,a);exchange=advance(exchange,b);
  if(Math.abs(joining-a)<.002)joining=a;if(Math.abs(exchange-b)<.002)exchange=b;
@@ -93,6 +125,15 @@ export function createScene(canvas,state,events){
  if(Math.abs(markerTravel-rowTarget)<.002)markerTravel=rowTarget;
  const open=state.cut?1:0;lid=advance(lid,open);if(Math.abs(lid-open)<.002)lid=open;
  board.visible=state.place==='table';machine.visible=!board.visible;shell.visible=lid<.998;inside.visible=lid>.005;
+ // A lid halfway off the stage should not leave a detached rectangle on the floor.
+ if(shell.userData.lifted!==(lid>0)){
+   shell.userData.lifted=lid>0;
+   shell.traverse(m=>{
+     if(!m.isMesh)return;
+     m.userData.restShadow??=m.castShadow;
+     m.castShadow=!lid&&m.userData.restShadow;
+   });
+ }
  shell.position.y=lid*2.8;shell.position.z=-lid*2.5;shell.rotation.x=-lid*.33;
  for(let i=0;i<12;i++){coins[i].visible=i<state.quantity&&(i>=10||exchange<.96);coins[i].position.set(...coinXYZ(i));coins[i].scale.setScalar(i<10?Math.max(.05,1-exchange*.85):1)}
  let ten=coins[12];ten.visible=exchange>.42;
@@ -117,17 +158,17 @@ export function createScene(canvas,state,events){
  const ro=new ResizeObserver(refresh);ro.observe(canvas);
  function locate(e){rect=canvas.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(pointer,camera)}
  function floor(e){locate(e);const p=new T.Vector3();ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-top),p);return p}
- canvas.onpointerdown=e=>{if(e.button!==0)return;touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const p=[...touches.values()];pinchDistance=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);press=null;canvas.setPointerCapture(e.pointerId);return;}locate(e);const hits=ray.intersectObjects(board.visible?coins.filter(c=>c.visible):[state.cut?inside:shell],true);const coin=board.visible?hits[0]?.object.userData.coin:undefined;
+ canvas.onpointerdown=e=>{if(e.button!==0)return;touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size>=2){const [a,b]=touches.values();pinchDistance=Math.hypot(a[0]-b[0],a[1]-b[1]);press=dragPosition=null;canvas.setPointerCapture(e.pointerId);redraw();return;}locate(e);const hits=ray.intersectObjects(board.visible?coins.filter(c=>c.visible):[state.cut?inside:shell],true);const coin=board.visible?hits[0]?.object.userData.coin:undefined;
  press={x:e.clientX,y:e.clientY,coord:floor(e),coin,orbit:state.cameras[ckey()].angle,pitch:state.cameras[ckey()].pitch,artifact:!!hits.length};canvas.setPointerCapture(e.pointerId)};
  canvas.onpointermove=e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const p=[...touches.values()],distance=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(pinchDistance)state.cameras[ckey()].zoom=clamp(state.cameras[ckey()].zoom*distance/pinchDistance,.7,2.5);pinchDistance=distance;refresh();return;}if(!press){locate(e);const hit=ray.intersectObjects(board.visible?coins.filter(c=>c.visible):[state.cut?inside:shell],true);canvas.style.cursor=hit.length?'pointer':'grab';return;}const dx=e.clientX-press.x,dy=e.clientY-press.y;if(board.visible&&press.coin!=null&&state.group===0){const p=floor(e);dragPosition={x:p.x-press.coord.x,z:p.z-press.coord.z,left:press.coin<6}}
  else if(board.visible&&press.coin===12&&state.group===2){const p=floor(e);dragPosition={x:p.x-press.coord.x,z:p.z-press.coord.z}}
  else if(!board.visible&&press.artifact&&!state.cut&&Math.abs(dx)>5){events.turn(clamp((dx+Math.abs(dy)*.2)/110+(press.t0??=state.t),0,1))}
  else{const cfg=state.cameras[ckey()];cfg.angle=press.orbit+dx*.007;cfg.pitch=clamp(press.pitch+dy*.004,-.38,.4);layout()}redraw()};
- canvas.onpointerup=e=>{touches.delete(e.pointerId);pinchDistance=0;if(!press){events.save();return;}const p=press,dist=Math.hypot(e.clientX-p.x,e.clientY-p.y);let merged=false;
+ canvas.onpointerup=e=>{if(!touches.delete(e.pointerId))return;pinchDistance=0;if(!press){events.save();return;}const p=press,dist=Math.hypot(e.clientX-p.x,e.clientY-p.y);let merged=false;
  if(dragPosition&&state.group===0){const groupX=dragPosition.left?-1.35:1.35;merged=Math.abs(groupX+dragPosition.x+(groupX))<1.5&&Math.abs(dragPosition.z)<1.4}
  const dropRow=dragPosition&&p.coin===12&&state.group===2?((state.markerRow==='one'?rows.one:rows.ten)+dragPosition.z<(rows.one+rows.ten)/2?'ten':'one'):null;
  dragPosition=null;press=null;if(dropRow)events.moveMarker(dropRow);else if(merged)events.gather();else if(dist<7&&p.coin!=null&&state.group===1)events.exchange();else if(!board.visible&&dist<7&&p.artifact){if(state.cut)events.inspect();else events.play()}events.save();redraw()};
- canvas.onpointercancel=e=>{touches.delete(e.pointerId);press=null;dragPosition=null;redraw()};
+ canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(!touches.delete(e.pointerId))return;pinchDistance=0;press=dragPosition=null;events.save();redraw()};
  canvas.addEventListener('wheel',e=>{e.preventDefault();const cfg=state.cameras[ckey()];cfg.zoom=clamp(cfg.zoom*Math.exp(-e.deltaY*.0015),.7,2.5);refresh();events.save()},{passive:false});
  refresh();return {update:refresh,camera(kind){const cfg=state.cameras[ckey()];if(kind==='orbit')cfg.angle+=PI/8;else if(kind==='zoom')cfg.zoom=clamp(cfg.zoom*1.25,.7,2.5);else if(kind==='zoomout')cfg.zoom=clamp(cfg.zoom*.8,.7,2.5);else Object.assign(cfg,{angle:0,pitch:0,zoom:1});refresh();events.save()}};
 }

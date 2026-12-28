@@ -1,21 +1,213 @@
-import {eras,history} from './history-data.js';
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function illustration(i){
- const shadow='<ellipse cx="160" cy="174" rx="118" ry="10" fill="#303b2410"/>';
- let art='';
- if(i===0){art='<path d="M34 99 207 72 286 121 111 158Z" fill="#98714c"/><path d="m34 99 77 48 175-26v12l-175 27-77-48Z" fill="#6f5138"/><path d="m52 100 153-22 61 39-154 24Z" fill="#4c6450"/><path d="m77 105 145-20m-117 37 146-21" stroke="#bbbd94" stroke-width="1.5"/>';for(let j=0;j<7;j++)art+=`<ellipse cx="${94+j%4*28+Math.floor(j/4)*20}" cy="${108+Math.floor(j/4)*15-j%4*4}" rx="6" ry="3.2" fill="#d3ad65"/>`;}
- if(i===1){art='<path d="M76 166V30h13v136m153 0V30h13v136" stroke="#96714d" stroke-width="9"/><path d="M75 34h170M77 94h170M79 158h168" stroke="#8a6646" stroke-width="12"/>';for(let j=0;j<12;j++)art+=`<path d="M${97+j*12} 43v107" stroke="${j%3?'#c4b18c':'#a86e4f'}" stroke-width="2"/>`;art+='<path d="m96 120 138 0-7 39H102Z" fill="#c1a479"/><rect x="117" y="17" width="93" height="34" rx="2" fill="#ddd0a8"/>';for(let j=0;j<8;j++)art+=`<rect x="${126+j*10}" y="${24+j%2*9}" width="4" height="5" fill="#756b50"/>`;}
- if(i===2){for(let j=0;j<5;j++){let x=40+j*48;art+=`<path d="M${x} 161V44l38-7 7 7v117Z" fill="#586456"/><path d="M${x+3} 47h34v108h-34Z" fill="#293a2f"/>`;for(let k=0;k<7;k++){art+=`<path d="M${x+7} ${57+k*13}h25" stroke="#7c8971" stroke-width="2"/>`;for(let n=0;n<3;n++)art+=`<circle cx="${x+10+n*8}" cy="${62+k*13}" r="1.6" fill="${(j+k+n)%4?'#8c7858':'#dcb56d'}"/>`;}}art+='<path d="m45 163 205 0" stroke="#839277" stroke-width="3"/>';}
- if(i===3){art='<rect x="35" y="51" width="90" height="113" rx="3" fill="#697e87"/><rect x="132" y="41" width="79" height="123" rx="3" fill="#d4d1be"/><rect x="144" y="49" width="55" height="91" fill="#566153"/><circle cx="160" cy="74" r="15" fill="#bbb99b"/><circle cx="182" cy="112" r="15" fill="#bbb99b"/><path d="m160 74 22 38" stroke="#313d31" stroke-width="4"/><path d="M45 64h70m-70 11h70m-70 11h70m-70 11h70m-70 11h70m-70 11h70m-70 11h70" stroke="#c4d0bb" stroke-width="2"/><path d="m217 112 64 0v48h-64Z" fill="#76909b"/><path d="m213 109 63-7 10 13-63 7Z" fill="#cbd1bf"/><rect x="229" y="93" width="35" height="15" fill="#33453b"/><path d="M222 136h52" stroke="#dce1cc" stroke-width="4"/>';}
- if(i===4){art='<path d="M104 28h101v116H104Z" fill="#d7d3c1"/><path d="M113 38h83v93h-83Z" fill="#364b3b"/><path d="M123 52h35m-35 10h59m-59 10h52m-52 10h19" stroke="#bbcf9f" stroke-width="2"/><rect x="148" y="145" width="15" height="12" fill="#a8ae97"/><path d="m83 153 122 0 18 19H64Z" fill="#c9c9b6"/><path d="M84 160h116m-119 5h126" stroke="#929e83" stroke-width="3"/><path d="m232 150 17 3v18l-17-3Z" fill="#cccbb8"/><path d="M233 155q-14-18-24-14" fill="none" stroke="#8f9a83"/>';}
- if(i===5){art='<path d="M46 50h106v85H46Z" fill="#565e56"/><rect x="55" y="59" width="88" height="65" fill="#e0e3cf"/><path d="M64 72h52m-52 12h67m-67 12h40m-40 12h54" stroke="#7a8d69" stroke-width="2"/><path d="m42 138 116 0 10 18H34Z" fill="#a7b29a"/><rect x="213" y="46" width="56" height="113" rx="8" fill="#3c473b"/><rect x="219" y="61" width="44" height="79" fill="#d5ddbf"/><path d="M224 75h33m-33 9h27m-27 9h31" stroke="#879d6e" stroke-width="3"/><circle cx="241" cy="149" r="4" fill="#9aaa87"/><path d="M159 95h42" stroke="#9da98b" stroke-dasharray="3 4"/><circle cx="181" cy="95" r="8" fill="#7e9269"/>';}
- if(i===6){for(let j=0;j<5;j++){let x=42+j*45,y=53-j*4;art+=`<path d="M${x} ${y}l32-6 7 7v106l-39 6Z" fill="#435646"/><path d="M${x+4} ${y+4}h27v94h-27Z" fill="#25392b"/>`;for(let k=0;k<9;k++)art+=`<path d="M${x+8} ${y+14+k*9}h20" stroke="#6e8760" stroke-width="2"/><circle cx="${x+26}" cy="${y+15+k*9}" r="1" fill="#c2cb8d"/>`;}}
- return `<svg viewBox="0 0 320 200" aria-hidden="true">${shadow}${art}</svg>`;
+import {eras, history} from './history-data.js';
+import {drawBitmap} from './bitmap.js';
+import {cover, plates} from './artwork.js';
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+const paths = {
+  grid: '<path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/>',
+  list: '<path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/>',
+  prior: '<path d="m14.5 5-7 7 7 7"/>',
+  next: '<path d="m9.5 5 7 7-7 7"/>',
+  play: '<path fill="currentColor" stroke="none" d="M4 3.5q0-2 1.8-1L21 11q1.8 1 0 2L5.8 21.5q-1.8 1-1.8-1z"/>',
+  info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7v.2" stroke-width="2.3"/>',
+};
+const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24" class="symbol">${paths[name]}</svg>`;
+
+function chapter(era, i, byId) {
+  const plate = plates[i];
+  const entries = era.rooms.map(id => {
+    const note = id === 'param' ? 'Parallel path · India' : id === 'quantum' ? 'Experimental branch' : '';
+    return `<button data-history-room="${id}">
+      <span class="event-date">${esc(byId.get(id).date)}</span>
+      <span><strong>${esc(history[id].title)}</strong>${note ? `<small>${note}</small>` : ''}</span>
+      ${icon('next')}
+    </button>`;
+  }).join('');
+  return `<section class="era-story" id="era-${era.id}" aria-labelledby="era-title-${i}" tabindex="-1">
+    <div class="era-story-copy">
+      <span class="history-eyebrow">Era 0${i+1} <b>/</b> ${esc(era.range)}</span>
+      <h2 id="era-title-${i}">${esc(era.title)}</h2>
+      <p class="era-summary">${esc(era.summary)}</p>
+      <button class="era-feature" data-history-room="${plate.room}">
+        <img loading="lazy" alt="" width="480" height="320" src="${plate.src}">
+        <span>${icon('play')} Explore ${esc(history[plate.room].title)}</span>
+      </button>
+    </div>
+    <div class="era-contents">
+      <p class="era-question">${esc(era.question)}</p>
+      <div class="era-room-list">${entries}</div>
+    </div>
+  </section>`;
 }
-export function historyMarkup(rooms){return `
- <header class="history-cover"><div><span class="history-eyebrow">An interactive history · Antiquity–2026</span><h1>A history<br>of computers<span>.</span></h1></div><div class="history-cover-copy"><p>Before computers filled our pockets, they filled rooms. Before that, people did the computing.</p><p class="cover-sub">Follow the people, problems and ideas that changed what a computer could be.</p><div class="history-cover-actions"><button id="begin-history" class="primary">Begin the story <span>→</span></button><button id="resume-history" hidden></button></div></div></header>
- <nav class="history-procession" aria-label="Seven eras in computing history">${eras.map((e,i)=>`<button data-open-era="${e.id}" style="--era-color:${e.color}"><span class="procession-art">${illustration(i)}</span><small>${esc(e.range)}</small><strong>${esc(e.title)}</strong><span class="procession-arrow" aria-hidden="true">↘</span></button>`).join('')}</nav>
- <div class="history-orientation"><span>Seven eras. Thirty-two things you can operate.</span><p>This is a route through selected histories. The eras overlap; the timeline is not drawn to a uniform time scale.</p></div>
- <div class="history-contents-heading" id="history-chapters"><span class="history-eyebrow">The journey</span><h2>How did we get here?</h2><p>Enter an era, meet the people behind it, then put an idea to work.</p></div>
- <div class="era-stories">${eras.map((e,i)=>`<section class="era-story" id="era-${e.id}" aria-labelledby="era-title-${i}" style="--era-color:${e.color}"><div class="era-story-date"><span>0${i+1}</span><strong>${esc(e.year)}</strong></div><div class="era-story-copy"><span class="history-eyebrow">${esc(e.label)}</span><h2 id="era-title-${i}">${esc(e.title)}</h2><p class="era-summary">${esc(e.summary)}</p><p class="era-question">${esc(e.question)}</p><div class="era-room-list">${e.rooms.map(id=>{const r=rooms.find(r=>r.id===id),h=history[id];return `<button data-history-room="${id}"><span class="event-date">${esc(r.date)}</span><span><strong>${esc(h.title)}</strong>${id==='param'?'<small>A parallel path · India</small>':id==='quantum'?'<small>An experimental branch</small>':''}</span><span class="event-arrow" aria-hidden="true">↗</span></button>`;}).join('')}</div></div><aside class="era-story-art">${illustration(i)}<span>${esc(e.status)}</span><p>${esc(e.change)}</p><button data-history-room="${e.hero}">Explore ${esc(history[e.hero].title)} <span>↗</span></button></aside></section>`).join('')}</div>
- <section class="history-afterword"><span class="history-eyebrow">A history of people, too</span><h2>No single inventor.<br>No single straight line.</h2><div><p>Mathematicians, weavers, engineers, programmers and operators all appear in this collection. Their goals differed: keeping accounts, making tables, processing records, doing science, communicating, and creating tools for other people.</p><p>The connections here explain shared ideas. They do not mean that every later machine descended directly from the previous one. Object records distinguish documented history from simplified demonstrations.</p><p class="history-art-credit">Original schematic illustrations. Objects are not shown to a common scale.</p><button id="history-all-exhibits">Browse all 32 exhibits ↗</button></div></section>`;}
+
+export function historyMarkup(rooms) {
+  const byId = new Map(rooms.map(room => [room.id, room]));
+  return `
+    <header class="history-cover">
+      <div class="cover-copy">
+        <div class="history-eyebrow"><span class="pixels" aria-hidden="true"></span>An interactive exhibition</div>
+        <h1>A history of<br>computers<span class="period">.</span></h1>
+        <p>From counting tables to AI chips, explore seven eras of computing through 32 hands&#8209;on exhibits.</p>
+        <div class="history-cover-actions">
+          <button id="begin-history" class="primary">${icon('play')}Begin the journey</button>
+          <button id="browse-history" class="secondary">${icon('grid')}Browse exhibits</button>
+          <button id="resume-history" class="secondary" hidden></button>
+        </div>
+      </div>
+      <div class="showcase" role="group" aria-label="Featured objects" aria-roledescription="carousel">
+        <div class="plate-field">
+          <span class="registration" aria-hidden="true"></span>
+          <button id="plate-open" aria-label="About the Apple Macintosh">
+            <img width="1536" height="1024" id="plate" src="${cover.src}" alt="${cover.alt}" fetchpriority="high" draggable="false">
+            <span class="screen-art" aria-hidden="true"><canvas width="8" height="8" id="drawing" hidden></canvas></span>
+          </button>
+          <span class="registration" aria-hidden="true"></span>
+        </div>
+        <div class="plate-control">
+          <button class="plate-turn" id="plate-prev" aria-label="Previous featured object">${icon('prior')}</button>
+          <button id="plate-label" aria-live="polite" aria-atomic="true"></button>
+          <button class="plate-turn" id="plate-next" aria-label="Next featured object">${icon('next')}</button>
+        </div>
+      </div>
+    </header>
+    <section id="timeline" aria-labelledby="timeline-title" tabindex="-1">
+      <div class="era-toolbar">
+        <h2 id="timeline-title">Explore by era</h2>
+        <button id="timeline-format" aria-pressed="false" aria-controls="era-options">
+          ${icon('list')} List view
+        </button>
+      </div>
+      <nav class="history-procession" id="era-options" aria-label="Seven eras in computing history">
+        ${eras.map((era,i)=>`<button data-open-era="${era.id}">
+          <span class="procession-art"><img alt="" width="450" height="300" src="${plates[i].src}" draggable="false"></span>
+          <span class="timeline-mark" aria-hidden="true"></span>
+          <span class="era-range">${esc(era.range)}</span>
+          <strong>${esc(plates[i].short)}</strong>
+          <span class="era-count">${era.rooms.length} exhibits ${icon('next')}</span>
+        </button>`).join('')}
+      </nav>
+      <a class="tm-side" href="#museum/time">Time Machine <span>Explore Computers and Design together</span></a>
+    </section>
+    <div class="era-stories">${eras.map((era,i)=>chapter(era,i,byId)).join('')}</div>
+    <footer class="history-afterword">
+      <div><div class="history-eyebrow"><span class="pixels" aria-hidden="true"></span>About this collection</div>
+      <h2>The people behind<br>the machines<span>.</span></h2></div>
+      <div><p>Weavers stored patterns in cards. Teams of people divided the work of calculating tables. Programmers traced the paths of pulses through a room full of equipment. Their stories overlap, often across continents.</p>
+        <p>These illustrations and working models simplify the originals. Open an exhibit’s object record to see the evidence behind it.</p>
+        <button id="history-all-exhibits" class="secondary">${icon('grid')}Browse all ${rooms.length} exhibits</button>
+      </div>
+    </footer>
+    <div class="end-nav"><button id="back-top">Back to top</button><button id="credits">Sources &amp; credits</button></div>`;
+}
+
+export function wireOverview({go, index, showHistory, openPanel}) {
+  const $ = id => document.getElementById(id);
+  const objects = [cover,...plates];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const showcase = document.querySelector('.showcase');
+  let active = 0;
+  function turn(delta) {
+    active = (active + delta + objects.length) % objects.length;
+    const obj = objects[active];
+    $('plate').src = obj.src;
+    $('plate').alt = obj.alt || 'Illustration of ' + obj.name;
+    $('plate-open').setAttribute('aria-label', active ? 'About ' + obj.name : 'Apple Macintosh · Draw on the screen');
+    $('plate-label').innerHTML = `<span>${esc(obj.name)}</span><b aria-hidden="true"></b>${esc(obj.date)} ${icon('info')}`;
+    showcase.dataset.cover = String(!active);
+    if (delta && !reduced.matches) {
+      $('plate').animate?.([{opacity:0, transform:'translateX('+delta*14+'px)'}, {opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
+    }
+  }
+  turn(0);
+  $('plate-prev').onclick = () => turn(-1);
+  $('plate-next').onclick = () => turn(1);
+  showcase.onkeydown = e => {
+    if (['ArrowRight','ArrowLeft'].includes(e.key)) {
+      e.preventDefault();
+      turn(e.key === 'ArrowRight' ? 1 : -1);
+    }
+  };
+  let start = null, swiped = false;
+  $('plate-open').onpointerdown = e => {
+    swiped = false;
+    start = [e.clientX,e.clientY];
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  $('plate-open').onpointercancel = () => { start = null; };
+  $('plate-open').onpointerup = e => {
+    if (!start) return;
+    const dx = e.clientX - start[0];
+    if (Math.abs(dx) > Math.max(35,Math.abs(e.clientY-start[1]))) {
+      swiped = true;
+      turn(dx < 0 ? 1 : -1);
+    }
+    start = null;
+  };
+  $('plate-open').onclick = $('plate-label').onclick = e => {
+    if (swiped && e.currentTarget === $('plate-open') && e.detail) return;
+    const obj = objects[active];
+    const target = obj.room || 'alto';
+    const description = active ? history[target].summary :
+      'Apple introduced the Macintosh in 1984. With a mouse, a user could point to an icon, open a window or draw a picture. A decade earlier, researchers at Xerox PARC were experimenting with many of the same ideas on the Alto.';
+    $('drawer-body').innerHTML = `
+      <span class="history-eyebrow">Illustration · ${esc(obj.date)}</span>
+      <h2 id="drawer-title">${esc(obj.name)}</h2>
+      ${active?`<img class="detail-plate" src="${obj.src}" alt="${esc($('plate').alt)}">`:'<section id="bitmap-editor"></section>'}
+      <p>${esc(description)}</p>
+      ${active ? '' : '<p><a href="https://www.computerhistory.org/revolution/personal-computers/17/303/1203" target="_blank" rel="noopener">Computer History Museum object record</a></p>'}
+      <button id="related-exhibit">Explore ${esc(history[target].title)}</button>
+      <p class="source-footnote">This is an AI-generated illustration. The details and display are interpretive.</p>`;
+    if(!active)drawBitmap($('bitmap-editor'),$('drawing'));
+    $('related-exhibit').onclick = () => go(target,true,true);
+    openPanel('notes');
+  };
+  $('timeline-format').onclick = () => {
+    const list = $('era-options').classList.toggle('is-list');
+    $('timeline-format').setAttribute('aria-pressed', String(list));
+    $('timeline-format').innerHTML = list ? icon('grid') + ' Gallery view' : icon('list') + ' List view';
+  };
+  $('timeline-link').onclick = () => showHistory(true,'timeline');
+  $('back-top').onclick = () => showHistory();
+  $('credits').onclick = () => $('notes').click();
+  $('browse-history').onclick = index;
+  // Let the underline follow readers who scroll instead of using the nav.
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!document.body.classList.contains('history-home')) return;
+      const inTimeline = !entry.isIntersecting && entry.boundingClientRect.bottom < 145;
+      $(inTimeline ? 'gallery' : 'timeline-link').removeAttribute('aria-current');
+      $(inTimeline ? 'timeline-link' : 'gallery').setAttribute('aria-current', 'page');
+    }, {rootMargin:'-105px 0px 0px'});
+    observer.observe(document.querySelector('.history-cover'));
+  }
+  const menu = $('menu');
+  const hideMenu = () => menu.setAttribute('aria-expanded','false');
+  menu.onclick = () => {
+    const expanded = menu.getAttribute('aria-expanded') !== 'true';
+    menu.setAttribute('aria-expanded', String(expanded));
+    if (expanded) $('gallery').focus();
+  };
+  document.addEventListener('click', e => {
+    if (!menu.contains(e.target)) hideMenu();
+  });
+  document.addEventListener('focusin', e => {
+    if (!e.target.closest('.mast')) hideMenu();
+  });
+  const search = () => {
+    index();
+    $('find-room').focus();
+  };
+  $('search').onclick = search;
+  window.addEventListener('keydown', e => {
+    if (document.body.matches('.design-mode,.museum-mode')) return;
+    if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      hideMenu();
+      menu.focus();
+    }
+    if (e.key === '/' && !e.ctrlKey && !e.altKey && !e.metaKey && !$('drawer').open &&
+        !document.activeElement?.matches('input,textarea,select,[contenteditable]')) {
+      e.preventDefault();
+      search();
+    }
+  });
+}

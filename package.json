@@ -1,9 +1,9 @@
 {
   "name": "a-history-of-computers",
   "private": true,
-  "description": "32 connected, operable studies in the history of computing",
+  "description": "The Working Museum, interactive histories of computers and design",
   "scripts": {
-    "verify": "node scripts/verify.cjs && node scripts/verify-models.cjs && node scripts/verify-model-state.mjs && node scripts/verify-3d-interactions.cjs",
+    "verify": "node scripts/verify.cjs && node scripts/verify-models.cjs && node scripts/verify-model-state.mjs && node scripts/verify-3d-interactions.cjs && node scripts/verify-design.mjs && node scripts/verify-museum.mjs && node scripts/verify-workshops.mjs && node scripts/verify-time.mjs",
     "offline": "node scripts/pack-offline.cjs"
   },
   "devDependencies": {
